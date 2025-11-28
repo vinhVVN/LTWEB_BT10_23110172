@@ -40,7 +40,7 @@ public class WebProfileController {
         
         if (optUser.isPresent()) {
             model.addAttribute("user", optUser.get());
-            return "web/profile";
+            return "views/web/profile";
         } else {
             // Trường hợp hy hữu: Session còn nhưng User trong DB bị xóa
             session.invalidate();
@@ -72,7 +72,7 @@ public class WebProfileController {
 
                 if (!imageFile.isEmpty()) {
                     String fileName = System.currentTimeMillis() + "_" + imageFile.getOriginalFilename();
-                    String uploadDir = application.getRealPath("/upload/user/");
+                    String uploadDir = System.getProperty("user.dir") + "/upload/user/";;
                     Path uploadPath = Paths.get(uploadDir);
 
                     if (!Files.exists(uploadPath)) {
@@ -98,6 +98,6 @@ public class WebProfileController {
             model.addAttribute("error", "Có lỗi xảy ra: " + e.getMessage());
         }
 
-        return "web/profile";
+        return "views/web/profile";
     }
 }

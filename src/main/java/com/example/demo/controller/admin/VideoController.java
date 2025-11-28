@@ -86,7 +86,7 @@ public class VideoController {
         }
         
         model.addAttribute("message", "Video not found!");
-        return new ModelAndView("redirect:/views/admin/videos", model);
+        return new ModelAndView("redirect:/admin/videos", model);
     }
 
     // ModelAttribute dùng chung cho cả trang Add và Edit để đổ dữ liệu Category vào dropdown
@@ -113,7 +113,7 @@ public class VideoController {
         if (!videoModel.getPosterFile().isEmpty()) {
             try {
                 String fileName = videoModel.getPosterFile().getOriginalFilename();
-                String uploadDir = application.getRealPath("/uploads/videos/");
+                String uploadDir = System.getProperty("user.dir") + "/upload/video/";
                 Path uploadPath = Paths.get(uploadDir);
                 if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
                 

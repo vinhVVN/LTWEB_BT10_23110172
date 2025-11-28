@@ -21,7 +21,7 @@ public class SiteMeshConfig {
                 // Các đường dẫn loại trừ
                 builder.addExcludedPath("/login");
                 builder.addExcludedPath("/register");
-                builder.addExcludedPath("/upload/*");
+                builder.addExcludedPath("/upload/**");
                 builder.addExcludedPath("/api/*");
             }
         });
