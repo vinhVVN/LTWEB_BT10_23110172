@@ -1,23 +1,32 @@
 package com.example.demo.model;
 
-import org.hibernate.validator.constraints.Length;
-
 import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class CategoryModel {
 
-	private Long categoryId;
-	// validate
-	@NotEmpty
-	@Length(min = 5)
-	private String name;
+    private int categoryId;
 
-	private Boolean isEdit = false;
+    @NotEmpty(message = "Tên danh mục không được để trống")
+    private String categoryName;
 
+    private String categoryCode;
+
+    private String images;
+    
+    // Hứng file upload
+    private MultipartFile imageFile;
+
+    private int status;
+
+    // Quan hệ N-1: Chỉ cần lưu username của người tạo/quản lý danh mục này
+    private String username; 
+
+    private Boolean isEdit = false;
 }
