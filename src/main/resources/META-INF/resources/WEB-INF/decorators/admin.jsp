@@ -26,7 +26,7 @@
     <sitemesh:write property="head"/>
 </head>
 <body>
-
+	<jsp:include page="/WEB-INF/views/common/header.jsp"/>
     <div class="sidebar d-flex flex-column p-3">
         <h4 class="text-center py-3 border-bottom"><i class="fa-solid fa-user-shield"></i> Admin Panel</h4>
         <ul class="list-unstyled mt-3">
@@ -53,7 +53,9 @@
 
         <sitemesh:write property="body"/>
     </div>
-
+	
+	<jsp:include page="/WEB-INF/views/common/footer.jsp"/>
+	
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         function previewImage(input, previewId) {

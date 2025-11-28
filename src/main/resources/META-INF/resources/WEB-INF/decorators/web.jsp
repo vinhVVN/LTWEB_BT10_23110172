@@ -25,8 +25,7 @@
     <sitemesh:write property="head"/>
 </head>
 <body>
-
-    <jsp:include page="/common/header.jsp"/>
+    <jsp:include page="/WEB-INF/views/common/header.jsp"/>
 
     <main class="py-4">
         <div class="container">
@@ -34,7 +33,7 @@
         </div>
     </main>
 
-    <jsp:include page="/common/footer.jsp"/>
+    <jsp:include page="/WEB-INF/views/common/footer.jsp"/>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
