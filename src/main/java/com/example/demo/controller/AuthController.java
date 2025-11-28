@@ -37,7 +37,7 @@ public class AuthController {
                 }
             }
         }
-        return "login"; // Trả về login.jsp
+        return "views/login"; // Trả về login.jsp
     }
 
     @PostMapping("/login")
@@ -47,7 +47,7 @@ public class AuthController {
         
         if (username.isEmpty() || password.isEmpty()) {
             model.addAttribute("alert", "Tài khoản hoặc mật khẩu không được rỗng");
-            return "login";
+            return "views/login";
         }
 
         User user = userService.login(username, password);
@@ -56,7 +56,7 @@ public class AuthController {
             return "redirect:/waiting";
         } else {
             model.addAttribute("alert", "Tài khoản hoặc mật khẩu không đúng");
-            return "login";
+            return "views/login";
         }
     }
 
@@ -81,7 +81,7 @@ public class AuthController {
         if (session.getAttribute("username") != null) {
             return "redirect:/home";
         }
-        return "register"; // Trả về register.jsp
+        return "views/register"; // Trả về register.jsp
     }
 
     @PostMapping("/register")
@@ -94,11 +94,11 @@ public class AuthController {
         
         if (userService.existsByEmail(email)) {
             model.addAttribute("alert", "Email đã tồn tại!");
-            return "register";
+            return "views/register";
         }
         if (userService.existsByUsername(username)) {
             model.addAttribute("alert", "Tài khoản đã tồn tại!");
-            return "register";
+            return "views/register";
         }
 
         boolean isSuccess = userService.Register(email, password, username, fullname, phone);
@@ -106,7 +106,7 @@ public class AuthController {
             return "redirect:/login";
         } else {
             model.addAttribute("alert", "System error!");
-            return "register";
+            return "views/register";
         }
     }
 

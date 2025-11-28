@@ -15,13 +15,14 @@ public class SiteMeshConfig {
         filterRegistrationBean.setFilter(new ConfigurableSiteMeshFilter() {
             @Override
             protected void applyCustomConfiguration(SiteMeshFilterBuilder builder) {
-            	builder.addDecoratorPath("/admin/*", "/WEB-INF/decorators/admin.jsp");
-                builder.addDecoratorPath("/*", "/WEB-INF/decorators/web.jsp");
+            	builder.addDecoratorPath("/admin/*", "admin.jsp");
+                builder.addDecoratorPath("/*", "web.jsp");
                 
                 // Các đường dẫn loại trừ
                 builder.addExcludedPath("/login");
                 builder.addExcludedPath("/register");
                 builder.addExcludedPath("/upload/*");
+                builder.addExcludedPath("/api/*");
             }
         });
         filterRegistrationBean.addUrlPatterns("/*");

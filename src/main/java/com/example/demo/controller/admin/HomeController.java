@@ -41,7 +41,7 @@ public class HomeController {
         model.addAttribute("countUsers", countUsers);
         model.addAttribute("totalViews", totalViews);
 
-        return "admin/home";
+        return "views/admin/home";
     }
 	
 }

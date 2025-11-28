@@ -53,7 +53,7 @@ public class VideoController {
         }
         model.addAttribute("videos", list);
         model.addAttribute("keyword", keyword);
-        return "admin/videos/list";
+        return "views/admin/videos/list";
     }
 
     // Form Thêm mới
@@ -62,7 +62,7 @@ public class VideoController {
         VideoModel videoModel = new VideoModel();
         videoModel.setIsEdit(false);
         model.addAttribute("video", videoModel);
-        return "admin/videos/addOrEdit";
+        return "views/admin/videos/addOrEdit";
     }
 
     // Form Sửa
@@ -82,11 +82,11 @@ public class VideoController {
             }
 
             model.addAttribute("video", videoModel);
-            return new ModelAndView("admin/videos/addOrEdit", model);
+            return new ModelAndView("views/admin/videos/addOrEdit", model);
         }
         
         model.addAttribute("message", "Video not found!");
-        return new ModelAndView("redirect:/admin/videos", model);
+        return new ModelAndView("redirect:/views/admin/videos", model);
     }
 
     // ModelAttribute dùng chung cho cả trang Add và Edit để đổ dữ liệu Category vào dropdown
@@ -100,7 +100,7 @@ public class VideoController {
                                      @Valid @ModelAttribute("video") VideoModel videoModel, 
                                      BindingResult result) {
         if (result.hasErrors()) {
-            return new ModelAndView("admin/videos/addOrEdit");
+            return new ModelAndView("views/admin/videos/addOrEdit");
         }
 
         Video entity = new Video();
