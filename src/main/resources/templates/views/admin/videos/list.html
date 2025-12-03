@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin-layout}">
+<head>
+    <title>Quản lý Video</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0 fw-bold text-success"><i class="fa-solid fa-video"></i> Danh sách Video</h5>
+                <a th:href="@{/admin/videos/add}" class="btn btn-success btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-plus"></i> Thêm Video
+                </a>
+            </div>
+            <div class="card-body">
+                <div th:if="${message != null}" class="alert alert-info alert-dismissible fade show">
+                    <span th:text="${message}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <form th:action="@{/admin/videos}" method="get" class="row g-2 mb-3 justify-content-end">
+                    <div class="col-auto">
+                        <input type="text" name="keyword" class="form-control form-control-sm" placeholder="Tìm tiêu đề..." th:value="${keyword}">
+                    </div>
+                    <div class="col-auto">
+                        <button class="btn btn-outline-success btn-sm"><i class="fa-solid fa-search"></i></button>
+                    </div>
+                </form>
+
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="15%">Poster</th>
+                            <th>Thông tin Video</th>
+                            <th>Danh mục</th>
+                            <th class="text-center">Trạng thái</th>
+                            <th class="text-center" width="12%">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="video : ${videos}">
+                            <td>
+                                <img th:if="${video.poster != null}" 
+                                     th:src="@{'/upload/video/' + ${video.poster}}" 
+                                     class="rounded shadow-sm w-100" style="height: 80px; object-fit: cover;">
+                            </td>
+                            <td>
+                                <h6 class="mb-1 fw-bold text-dark" th:text="${video.title}">Tiêu đề</h6>
+                                <small class="text-muted"><i class="fa-solid fa-eye"></i> <span th:text="${video.views}">0</span> lượt xem</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border" th:text="${video.category.categoryName}">Category</span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${video.active}" class="badge bg-success">Hoạt động</span>
+                                <span th:unless="${video.active}" class="badge bg-secondary">Ẩn</span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{'/admin/videos/edit/' + ${video.videoId}}" class="btn btn-outline-primary btn-sm me-1"><i class="fa-solid fa-pen"></i></a>
+                                <a th:href="@{'/admin/videos/delete/' + ${video.videoId}}" onclick="return confirm('Xóa video này?')" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash"></i></a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

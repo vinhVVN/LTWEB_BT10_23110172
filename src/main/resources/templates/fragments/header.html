@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <nav th:fragment="header" class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fa-solid fa-graduation-cap"></i> NET FLIX
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/admin/home}">Trang chủ</a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center text-white" th:if="${session.account != null}">
+                    <div class="me-3 text-end">
+                        <span class="d-block fw-bold" style="font-size: 0.9rem;" th:text="${session.account.fullname}">Tên User</span>
+                        <span class="d-block" style="font-size: 0.8rem; opacity: 0.8;">MSSV: 23110172</span>
+                    </div>
+                    <img th:if="${session.account.images != null}" 
+                         th:src="@{'/upload/user/' + ${session.account.images}}" 
+                         class="rounded-circle border" width="40" height="40">
+                    <img th:unless="${session.account.images != null}" 
+                         src="https://via.placeholder.com/40" 
+                         class="rounded-circle border" width="40" height="40">
+                </div>
+                
+                <div class="ms-3" th:if="${session.account != null}">
+                     <a th:href="@{/logout}" class="btn btn-sm btn-outline-light">Đăng xuất</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+</body>
+</html>

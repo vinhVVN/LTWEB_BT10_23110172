@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/admin-layout}">
+<head>
+    <title th:text="${video.isEdit ? 'Sửa Video' : 'Thêm Video'}"></title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-success text-white py-3">
+                        <h5 class="mb-0"><i class="fa-solid fa-film"></i> <span th:text="${video.isEdit ? 'Cập nhật Video' : 'Đăng tải Video Mới'}"></span></h5>
+                    </div>
+                    <div class="card-body p-4">
+                        
+                        <form th:action="@{/admin/videos/saveOrUpdate}" method="post" enctype="multipart/form-data" th:object="${video}">
+                            <input type="hidden" th:field="*{isEdit}">
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Video ID (Mã Video) <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" th:field="*{videoId}" th:readonly="*{isEdit}" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Tiêu đề Video <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" th:field="*{title}" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Mô tả</label>
+                                        <textarea class="form-control" th:field="*{description}" rows="4"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Danh mục</label>
+                                        <select class="form-select" th:field="*{categoryId}">
+                                            <option th:each="cate : ${categories}" 
+                                                    th:value="${cate.categoryId}" 
+                                                    th:text="${cate.categoryName}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="activeSwitch" th:field="*{active}">
+                                            <label class="form-check-label fw-bold" for="activeSwitch">Kích hoạt</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Poster</label>
+                                        <input type="file" class="form-control form-control-sm" name="posterFile" onchange="previewImage(this, 'videoPosterPreview')">
+                                        <div class="mt-2 text-center border rounded p-2 bg-light">
+                                            <img th:if="*{poster != null}" 
+                                                 th:src="@{'/upload/video/' + *{poster}}" 
+                                                 id="videoPosterPreview" class="img-fluid" style="max-height: 150px;">
+                                            
+                                            <img th:unless="*{poster != null}" 
+                                                 src="https://via.placeholder.com/300x169?text=Preview" 
+                                                 id="videoPosterPreview" class="img-fluid" style="max-height: 150px;">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-end mt-3 pt-3 border-top">
+                                <a th:href="@{/admin/videos}" class="btn btn-secondary me-2">Quay lại</a>
+                                <button type="submit" class="btn btn-success px-4"><i class="fa-solid fa-cloud-arrow-up"></i> Lưu Video</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
