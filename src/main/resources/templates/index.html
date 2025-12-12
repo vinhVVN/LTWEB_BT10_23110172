@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>GraphQL Shop Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .product-card { transition: 0.3s; }
+        .product-card:hover { transform: translateY(-5px); shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h1 class="text-center text-primary mb-4">🛒 Quản Lý Sản Phẩm (GraphQL + Spring Boot)</h1>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <select id="categoryFilter" class="form-select" onchange="loadProductsByCategory()">
+                <option value="all">Tất cả sản phẩm (Giá thấp -> Cao)</option>
+                </select>
+        </div>
+        <div class="col-md-8 text-end">
+            <button class="btn btn-success" onclick="showAddModal()">+ Thêm sản phẩm</button>
+        </div>
+    </div>
+
+    <div class="row" id="productList">
+        </div>
+</div>
+
+<script>
+    const GRAPHQL_URL = '/graphql';
+
+    // Hàm gửi request GraphQL chung (AJAX Fetch)
+    async function fetchGraphQL(query, variables = {}) {
+        const response = await fetch(GRAPHQL_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query, variables })
+        });
+        return response.json();
+    }
+
+    // 1. Load danh sách sản phẩm (Mặc định: Sắp xếp giá tăng dần)
+    async function loadProducts() {
+        const query = `
+            query {
+                getAllProductsSorted {
+                    id
+                    title
+                    price
+                    description
+                    category { name }
+                    user { fullname }
+                }
+            }
+        `;
+        
+        const data = await fetchGraphQL(query);
+        renderProducts(data.data.getAllProductsSorted);
+    }
+
+    // 2. Load sản phẩm theo Category
+    async function loadProductsByCategory() {
+        const catId = document.getElementById('categoryFilter').value;
+        if (catId === 'all') return loadProducts();
+
+        const query = `
+            query($cid: ID!) {
+                getProductsByCategory(categoryId: $cid) {
+                    id
+                    title
+                    price
+                    category { name }
+                }
+            }
+        `;
+        
+        const data = await fetchGraphQL(query, { cid: catId });
+        renderProducts(data.data.getProductsByCategory);
+    }
+
+    // Hàm render giao diện
+    function renderProducts(products) {
+        const html = products.map(p => `
+            <div class="col-md-4 mb-4">
+                <div class="card product-card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">${p.title}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">${p.category ? p.category.name : 'No Cat'}</h6>
+                        <p class="card-text">${p.description || ''}</p>
+                        <p class="text-danger fw-bold">$${p.price}</p>
+                        <small>Seller: ${p.user ? p.user.fullname : 'Unknown'}</small>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        document.getElementById('productList').innerHTML = html;
+    }
+
+    // Init: Load Categories cho dropdown và Load Products
+    async function init() {
+        // Load Categories
+        const catQuery = `query { getAllCategories { id name } }`;
+        const catData = await fetchGraphQL(catQuery);
+        const options = catData.data.getAllCategories.map(c => 
+            `<option value="${c.id}">${c.name}</option>`
+        ).join('');
+        document.getElementById('categoryFilter').innerHTML += options;
+
+        loadProducts();
+    }
+
+    init();
+</script>
+
+</body>
+</html>
