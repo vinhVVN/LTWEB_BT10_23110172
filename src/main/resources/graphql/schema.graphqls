@@ -1,17 +1,10 @@
-# Định nghĩa các kiểu dữ liệu (Types)
+# --- Định nghĩa Types ---
+
 type Category {
     id: ID!
     name: String!
     images: String
     products: [Product]
-}
-
-type User {
-    id: ID!
-    fullname: String!
-    email: String!
-    phone: String
-    categories: [Category] # Mối quan hệ N-N
 }
 
 type Product {
@@ -24,28 +17,47 @@ type Product {
     user: User
 }
 
-# QUERY: Dùng để lấy dữ liệu (tương đương GET trong REST)
-type Query {
-    # 1. Hiển thị tất cả product có price từ thấp đến cao
-    getAllProductsSorted: [Product]
-    
-    # 2. Lấy tất cả product của 01 category
-    getProductsByCategory(categoryId: ID!): [Product]
-    
-    # Lấy danh sách users/categories (bổ trợ)
-    getAllUsers: [User]
-    getAllCategories: [Category]
+type User {
+    id: ID!
+    fullname: String!
+    email: String!
+    phone: String
+    # User KHÔNG CÓ trường images như bạn yêu cầu
+    categories: [Category]
 }
 
-# MUTATION: Dùng để CRUD (tương đương POST, PUT, DELETE)
+# --- QUERY ---
+
+type Query {
+    # Product
+    getAllProductsSorted: [Product]
+    getProductsByCategory(categoryId: ID!): [Product]
+    getProductById(id: ID!): Product
+
+    # Category
+    getAllCategories: [Category]
+    getCategoryById(id: ID!): Category
+
+    # User
+    getAllUsers: [User]
+    getUserById(id: ID!): User
+}
+
+# --- MUTATION ---
+
 type Mutation {
-    # CRUD Product
+    # Product
     createProduct(title: String!, price: Float!, quantity: Int, description: String, categoryId: ID!, userId: ID!): Product
+    updateProduct(id: ID!, title: String, price: Float, quantity: Int, description: String, categoryId: ID): Product
     deleteProduct(id: ID!): String
-    
-    # CRUD User
-    createUser(fullname: String!, email: String!): User
-    
-    # CRUD Category
+
+    # Category
     createCategory(name: String!, images: String): Category
+    updateCategory(id: ID!, name: String, images: String): Category
+    deleteCategory(id: ID!): String
+
+    # User (Đã bỏ tham số images)
+    createUser(fullname: String!, email: String!, phone: String): User
+    updateUser(id: ID!, fullname: String, email: String, phone: String): User
+    deleteUser(id: ID!): String
 }

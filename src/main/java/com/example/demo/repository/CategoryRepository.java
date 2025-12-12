@@ -13,11 +13,6 @@ import com.example.demo.entity.Product;
 
 @Repository
 public interface CategoryRepository extends JpaRepository<Category, Long> {
-	// Tìm Kiếm theo nội dung tên
-	List<Category> findByCategoryNameContaining(String name);
-
-	// Tìm kiếm và Phân trang
-	Page<Category> findByCategoryNameContaining(String name, Pageable pageable);
 	
-	Optional<Category> findById(Long Id);
+	Optional<Category> findById(Long id);
 }

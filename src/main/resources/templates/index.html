@@ -1,118 +1,299 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>GraphQL Shop Manager</title>
+    <title>GraphQL Admin Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .product-card { transition: 0.3s; }
-        .product-card:hover { transform: translateY(-5px); shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        :root { --primary: #0984e3; --secondary: #74b9ff; }
+        body { background-color: #f5f6fa; font-family: 'Segoe UI', sans-serif; }
+        .card-item { border: none; border-radius: 12px; background: white; transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .card-item:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .avatar-placeholder { width: 50px; height: 50px; border-radius: 50%; background: var(--secondary); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 20px; }
+        .btn-float { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 1000; }
+        .spinner-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.7); z-index: 2000; align-items: center; justify-content: center; }
     </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
-    <h1 class="text-center text-primary mb-4">🛒 Quản Lý Sản Phẩm (GraphQL + Spring Boot)</h1>
+    <div id="loading" class="spinner-overlay"><div class="spinner-border text-primary"></div></div>
 
-    <div class="row mb-3">
-        <div class="col-md-4">
-            <select id="categoryFilter" class="form-select" onchange="loadProductsByCategory()">
-                <option value="all">Tất cả sản phẩm (Giá thấp -> Cao)</option>
-                </select>
+    <nav class="navbar navbar-dark bg-primary shadow mb-4">
+        <div class="container"><a class="navbar-brand fw-bold" href="#"><i class="fa-brands fa-graphql"></i> Quản Lý Bán Hàng</a></div>
+    </nav>
+
+    <div class="container">
+        <div class="bg-white p-3 rounded shadow-sm mb-4 d-flex justify-content-between flex-wrap gap-2">
+            <div class="btn-group">
+                <input type="radio" class="btn-check" name="view" id="vProd" checked onclick="switchView('product')">
+                <label class="btn btn-outline-primary" for="vProd"><i class="fa-solid fa-box"></i> Sản phẩm</label>
+
+                <input type="radio" class="btn-check" name="view" id="vCate" onclick="switchView('category')">
+                <label class="btn btn-outline-primary" for="vCate"><i class="fa-solid fa-layer-group"></i> Danh mục</label>
+
+                <input type="radio" class="btn-check" name="view" id="vUser" onclick="switchView('user')">
+                <label class="btn btn-outline-primary" for="vUser"><i class="fa-solid fa-users"></i> Người dùng</label>
+            </div>
+            <select id="cateFilter" class="form-select w-auto" onchange="loadProducts()"><option value="all">🔍 Tất cả danh mục</option></select>
         </div>
-        <div class="col-md-8 text-end">
-            <button class="btn btn-success" onclick="showAddModal()">+ Thêm sản phẩm</button>
+
+        <div id="contentArea" class="row g-4"></div>
+    </div>
+
+    <button class="btn btn-primary btn-float" onclick="openModal()"><i class="fa-solid fa-plus"></i></button>
+
+    <div class="modal fade" id="mainModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitle">Thêm mới</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="mainForm">
+                        <input type="hidden" id="itemId">
+                        <div class="mb-3">
+                            <label class="form-label" id="lblName">Tên</label>
+                            <input type="text" class="form-control" id="itemName" required>
+                        </div>
+
+                        <div id="productFields" class="d-none">
+                            <div class="row">
+                                <div class="col-6 mb-3"><label class="form-label">Giá</label><input type="number" class="form-control" id="itemPrice" value="0"></div>
+                                <div class="col-6 mb-3"><label class="form-label">Số lượng</label><input type="number" class="form-control" id="itemQty" value="1"></div>
+                            </div>
+                            <div class="mb-3"><label class="form-label">Danh mục</label><select class="form-select" id="itemCategory"></select></div>
+                            <div class="mb-3"><label class="form-label">Mô tả</label><textarea class="form-control" id="itemDesc" rows="2"></textarea></div>
+                        </div>
+
+                        <div id="userFields" class="d-none">
+                            <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" id="itemEmail"></div>
+                            <div class="mb-3"><label class="form-label">Số điện thoại</label><input type="text" class="form-control" id="itemPhone"></div>
+                        </div>
+
+                        <div id="imageField" class="d-none mb-3">
+                            <label class="form-label">Hình ảnh</label>
+                            <input type="file" class="form-control mb-2" id="fileInput" accept="image/*" onchange="uploadImage()">
+                            <input type="hidden" id="itemImage">
+                            <div class="text-center bg-light border rounded p-2">
+                                <img id="previewImg" src="" style="max-height: 100px; display: none;">
+                                <span id="uploadStatus" class="text-muted small">Chưa chọn ảnh</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="submitForm()">Lưu lại</button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="row" id="productList">
-        </div>
-</div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const GRAPHQL_URL = '/graphql';
+        const UPLOAD_API = '/api/upload';
+        let currentView = 'product'; 
+        let isEditMode = false;
+        const modal = new bootstrap.Modal(document.getElementById('mainModal'));
 
-<script>
-    const GRAPHQL_URL = '/graphql';
+        async function fetchGraphQL(query, variables = {}) {
+            document.getElementById('loading').style.display = 'flex';
+            try {
+                const res = await fetch(GRAPHQL_URL, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query, variables})
+                });
+                const result = await res.json();
+                if(result.errors) { alert("Lỗi: " + result.errors[0].message); return null; }
+                return result.data;
+            } catch(e) { console.error(e); alert("Lỗi kết nối!"); } 
+            finally { document.getElementById('loading').style.display = 'none'; }
+        }
 
-    // Hàm gửi request GraphQL chung (AJAX Fetch)
-    async function fetchGraphQL(query, variables = {}) {
-        const response = await fetch(GRAPHQL_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query, variables })
-        });
-        return response.json();
-    }
+        async function uploadImage() {
+            const fileInput = document.getElementById('fileInput');
+            if(fileInput.files.length === 0) return;
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            document.getElementById('uploadStatus').innerText = "Đang upload...";
+            try {
+                const res = await fetch(UPLOAD_API, { method: 'POST', body: formData });
+                if(res.ok) {
+                    const data = await res.json();
+                    document.getElementById('itemImage').value = data.fileName;
+                    document.getElementById('previewImg').src = data.url;
+                    document.getElementById('previewImg').style.display = 'inline-block';
+                    document.getElementById('uploadStatus').innerText = "Thành công!";
+                } else alert("Upload thất bại!");
+            } catch(e) { alert("Lỗi upload!"); }
+        }
 
-    // 1. Load danh sách sản phẩm (Mặc định: Sắp xếp giá tăng dần)
-    async function loadProducts() {
-        const query = `
-            query {
-                getAllProductsSorted {
-                    id
-                    title
-                    price
-                    description
-                    category { name }
-                    user { fullname }
-                }
-            }
-        `;
-        
-        const data = await fetchGraphQL(query);
-        renderProducts(data.data.getAllProductsSorted);
-    }
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('cateFilter').disabled = (view !== 'product');
+            if(view === 'product') loadProducts();
+            else if(view === 'category') loadCategories();
+            else if(view === 'user') loadUsers();
+        }
 
-    // 2. Load sản phẩm theo Category
-    async function loadProductsByCategory() {
-        const catId = document.getElementById('categoryFilter').value;
-        if (catId === 'all') return loadProducts();
-
-        const query = `
-            query($cid: ID!) {
-                getProductsByCategory(categoryId: $cid) {
-                    id
-                    title
-                    price
-                    category { name }
-                }
-            }
-        `;
-        
-        const data = await fetchGraphQL(query, { cid: catId });
-        renderProducts(data.data.getProductsByCategory);
-    }
-
-    // Hàm render giao diện
-    function renderProducts(products) {
-        const html = products.map(p => `
-            <div class="col-md-4 mb-4">
-                <div class="card product-card h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">${p.title}</h5>
-                        <h6 class="card-subtitle mb-2 text-muted">${p.category ? p.category.name : 'No Cat'}</h6>
-                        <p class="card-text">${p.description || ''}</p>
-                        <p class="text-danger fw-bold">$${p.price}</p>
-                        <small>Seller: ${p.user ? p.user.fullname : 'Unknown'}</small>
+        async function loadProducts() {
+            const catId = document.getElementById('cateFilter').value;
+            const queryName = catId === 'all' ? 'getAllProductsSorted' : 'getProductsByCategory';
+            const queryVar = catId === 'all' ? '' : `(categoryId: "${catId}")`;
+            const data = await fetchGraphQL(`query { ${queryName}${queryVar} { id title price description category { name } } }`);
+            if(!data) return;
+            const list = catId === 'all' ? data.getAllProductsSorted : data.getProductsByCategory;
+            
+            document.getElementById('contentArea').innerHTML = list.map(p => `
+                <div class="col-md-3">
+                    <div class="card-item h-100 p-3">
+                        <h5>${p.title}</h5>
+                        <p class="text-muted small">${p.category ? p.category.name : 'Chưa phân loại'}</p>
+                        <h6 class="text-primary fw-bold">$${p.price}</h6>
+                        <div class="text-end mt-3 border-top pt-2">
+                            <button class="btn btn-sm text-warning" onclick="openEditModal('product', '${p.id}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm text-danger" onclick="deleteItem('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+                        </div>
                     </div>
-                </div>
-            </div>
-        `).join('');
-        document.getElementById('productList').innerHTML = html;
-    }
+                </div>`).join('') || '<div class="text-center w-100 py-5">Trống</div>';
+        }
 
-    // Init: Load Categories cho dropdown và Load Products
-    async function init() {
-        // Load Categories
-        const catQuery = `query { getAllCategories { id name } }`;
-        const catData = await fetchGraphQL(catQuery);
-        const options = catData.data.getAllCategories.map(c => 
-            `<option value="${c.id}">${c.name}</option>`
-        ).join('');
-        document.getElementById('categoryFilter').innerHTML += options;
+        async function loadCategories() {
+            const data = await fetchGraphQL(`query { getAllCategories { id name images } }`);
+            if(!data) return;
+            document.getElementById('contentArea').innerHTML = data.getAllCategories.map(c => `
+                <div class="col-md-3">
+                    <div class="card-item h-100 p-3 text-center">
+                        <img src="${c.images ? '/upload/'+c.images : 'https://via.placeholder.com/60'}" class="rounded-circle mb-2" width="60" height="60" style="object-fit:cover">
+                        <h5>${c.name}</h5>
+                        <div class="mt-2">
+                            <button class="btn btn-sm text-warning" onclick="openEditModal('category', '${c.id}', '${c.name}', '${c.images||''}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm text-danger" onclick="deleteItem('${c.id}')"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
 
-        loadProducts();
-    }
+        async function loadUsers() {
+            const data = await fetchGraphQL(`query { getAllUsers { id fullname email phone } }`);
+            if(!data) return;
+            document.getElementById('contentArea').innerHTML = data.getAllUsers.map(u => `
+                <div class="col-md-4">
+                    <div class="card-item p-3 d-flex align-items-center">
+                        <div class="avatar-placeholder me-3">${u.fullname.charAt(0).toUpperCase()}</div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 fw-bold">${u.fullname}</h6>
+                            <small class="text-muted d-block">${u.email}</small>
+                            <small class="text-muted">${u.phone || ''}</small>
+                        </div>
+                        <div class="d-flex flex-column">
+                            <button class="btn btn-sm text-warning" onclick="openEditModal('user', '${u.id}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="btn btn-sm text-danger" onclick="deleteItem('${u.id}')"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
 
-    init();
-</script>
+        async function openModal() {
+            isEditMode = false;
+            document.getElementById('modalTitle').innerText = "Thêm " + currentView;
+            document.getElementById('mainForm').reset();
+            document.getElementById('itemId').value = "";
+            document.getElementById('previewImg').style.display = 'none';
+            toggleFields();
+            modal.show();
+        }
 
+        async function openEditModal(type, id, name, img) {
+            isEditMode = true;
+            document.getElementById('modalTitle').innerText = "Sửa " + type;
+            document.getElementById('itemId').value = id;
+            
+            if(type === 'product') {
+                const data = await fetchGraphQL(`query { getProductById(id: "${id}") { title price quantity description category { id } } }`);
+                const p = data.getProductById;
+                document.getElementById('itemName').value = p.title;
+                document.getElementById('itemPrice').value = p.price;
+                document.getElementById('itemQty').value = p.quantity;
+                document.getElementById('itemDesc').value = p.description;
+                if(p.category) document.getElementById('itemCategory').value = p.category.id;
+            } else if (type === 'user') {
+                const data = await fetchGraphQL(`query { getUserById(id: "${id}") { fullname email phone } }`);
+                const u = data.getUserById;
+                document.getElementById('itemName').value = u.fullname;
+                document.getElementById('itemEmail').value = u.email;
+                document.getElementById('itemPhone').value = u.phone;
+            } else { // Category
+                document.getElementById('itemName').value = name;
+                document.getElementById('itemImage').value = img;
+                if(img) { document.getElementById('previewImg').src = "/upload/" + img; document.getElementById('previewImg').style.display = 'inline-block'; }
+            }
+            toggleFields();
+            modal.show();
+        }
+
+        function toggleFields() {
+            const v = currentView;
+            document.getElementById('productFields').classList.toggle('d-none', v !== 'product');
+            document.getElementById('userFields').classList.toggle('d-none', v !== 'user');
+            // Chỉ hiện upload ảnh khi là Category
+            document.getElementById('imageField').classList.toggle('d-none', v !== 'category');
+            document.getElementById('lblName').innerText = v === 'user' ? 'Họ tên' : 'Tên ' + v;
+        }
+
+        async function submitForm() {
+            const id = document.getElementById('itemId').value;
+            const name = document.getElementById('itemName').value;
+            let mutation = "", vars = {};
+
+            if (currentView === 'category') {
+                const img = document.getElementById('itemImage').value;
+                mutation = isEditMode 
+                    ? `mutation($id: ID!, $n: String, $i: String) { updateCategory(id: $id, name: $n, images: $i) { id } }`
+                    : `mutation($n: String!, $i: String) { createCategory(name: $n, images: $i) { id } }`;
+                vars = { id, n: name, i: img };
+            } else if (currentView === 'user') {
+                const email = document.getElementById('itemEmail').value;
+                const phone = document.getElementById('itemPhone').value;
+                mutation = isEditMode
+                    ? `mutation($id: ID!, $n: String, $e: String, $p: String) { updateUser(id: $id, fullname: $n, email: $e, phone: $p) { id } }`
+                    : `mutation($n: String!, $e: String!, $p: String) { createUser(fullname: $n, email: $e, phone: $p) { id } }`;
+                vars = { id, n: name, e: email, p: phone };
+            } else { // Product
+                const price = parseFloat(document.getElementById('itemPrice').value);
+                const qty = parseInt(document.getElementById('itemQty').value);
+                const desc = document.getElementById('itemDesc').value;
+                const cId = document.getElementById('itemCategory').value;
+                mutation = isEditMode
+                    ? `mutation($id: ID!, $t: String, $p: Float, $q: Int, $d: String, $c: ID) { updateProduct(id: $id, title: $t, price: $p, quantity: $q, description: $d, categoryId: $c) { id } }`
+                    : `mutation($t: String!, $p: Float!, $q: Int, $d: String, $c: ID!) { createProduct(title: $t, price: $p, quantity: $q, description: $d, categoryId: $c, userId: "1") { id } }`;
+                vars = { id, t: name, p: price, q: qty, d: desc, c: cId };
+            }
+
+            const data = await fetchGraphQL(mutation, vars);
+            if(data) { modal.hide(); alert("Thành công!"); switchView(currentView); }
+        }
+
+        async function deleteItem(id) {
+            if(!confirm("Chắc chắn xóa?")) return;
+            const op = currentView === 'user' ? 'deleteUser' : (currentView === 'category' ? 'deleteCategory' : 'deleteProduct');
+            const data = await fetchGraphQL(`mutation($id: ID!) { ${op}(id: $id) }`, {id});
+            if(data) switchView(currentView);
+        }
+
+        async function init() {
+            const data = await fetchGraphQL(`query { getAllCategories { id name } }`);
+            if(data) {
+                const opts = data.getAllCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                document.getElementById('cateFilter').innerHTML += opts;
+                document.getElementById('itemCategory').innerHTML = opts;
+            }
+            loadProducts();
+        }
+        init();
+    </script>
 </body>
 </html>
